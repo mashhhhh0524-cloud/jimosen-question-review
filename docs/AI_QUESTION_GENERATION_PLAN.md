@@ -12,9 +12,9 @@
 ## Selected AI provider: Google Gemini API
 
 - Provider: Google Gemini API via Google AI Studio API key.
-- JavaScript SDK: `@google/genai`.
+- Initial implementation: call Gemini REST `generateContent` from a Vercel Node.js Function using native `fetch`; no browser SDK or client-side key.
 - Server environment variable: `GEMINI_API_KEY`.
-- Model ID must be configurable via `GEMINI_MODEL`; choose a current Flash-class model after checking model availability and pricing at implementation time.
+- Model ID is configurable via `GEMINI_MODEL`; initial default is `gemini-2.5-flash`. Verify model availability and pricing before production use.
 - Keep all Gemini calls server-side. Never put the key in browser code, public environment variables, Git history, or client responses.
 - Use schema-constrained JSON output (or validate the returned JSON server-side) for candidate records.
 - Check current rate limits, pricing, and data-use terms before enabling production usage.
