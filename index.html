@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#202c3b">
+  <meta name="description" content="ジモセンのAI質問生成を磨くための質問評価ツール">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>JIMOSEN 質問評価ツール</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">J</div>
+    <div class="brand-copy"><strong>JIMOSEN</strong><span>QUESTION REVIEW LAB</span></div>
+    <div class="top-actions">
+      <button id="exportTop" class="icon-button" aria-label="評価データを書き出す" title="書き出し">⇩</button>
+      <button id="helpTop" class="icon-button" aria-label="使い方">?</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="reviewView" class="view active">
+      <div class="intro-row">
+        <div>
+          <p class="eyebrow">QUESTION CALIBRATION</p>
+          <h1>質問を評価する</h1>
+          <p class="subcopy">AIが提案する質問を、ジモセンの基準で判定してください。</p>
+        </div>
+        <div class="progress-ring-wrap"><div class="progress-ring" id="progressRing"><span id="progressPercent">0%</span></div></div>
+      </div>
+
+      <div class="stat-strip">
+        <div><strong id="remainingCount">50</strong><span>未評価</span></div>
+        <div><strong id="goodCount">0</strong><span>適切</span></div>
+        <div><strong id="badCount">0</strong><span>不適切</span></div>
+        <div><strong id="reviseCount">0</strong><span>修正</span></div>
+      </div>
+
+      <section class="filter-panel" aria-label="質問の絞り込み">
+        <div class="filter-head"><strong>評価する問題を選ぶ</strong><button id="clearFilters" class="text-button">すべて表示</button></div>
+        <div class="filter-row">
+          <label for="subjectFilter">教科</label>
+          <select id="subjectFilter">
+            <option value="all">全教科</option><option value="数学">数学</option><option value="英語">英語</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
+          </select>
+          <label for="difficultyFilter">難易度</label>
+          <select id="difficultyFilter">
+            <option value="all">すべて</option><option value="基礎">基礎</option><option value="標準">標準</option><option value="発展">発展</option>
+          </select>
+        </div>
+        <div class="filter-caption" id="filterCaption">全教科・全難易度から出題</div>
+      </section>
+
+      <section id="questionArea" class="question-area" aria-live="polite">
+        <div class="question-meta">
+          <span id="subjectTag" class="tag subject-tag">数学</span>
+          <span id="difficultyTag" class="tag">標準</span>
+          <span id="gradeTag" class="meta-text">中学</span>
+          <span id="topicTag" class="meta-text topic-meta">一次方程式</span>
+        </div>
+        <div class="q-number" id="questionNumber">QUESTION 01 / 50</div>
+        <h2 id="questionTitle">この式を解くとしたら、最初に何をする？そう考えた理由も教えて。</h2>
+        <div class="context-block">
+          <div class="context-label">問題・学習内容</div>
+          <p id="problemText"></p>
+        </div>
+        <div class="student-block">
+          <div class="context-label">想定する生徒の様子</div>
+          <p id="studentText"></p>
+        </div>
+        <div class="goal-block"><span class="goal-icon">◎</span><div><span class="context-label">この質問の狙い</span><p id="goalText"></p></div></div>
+      </section>
+
+      <section id="judgementPanel" class="judgement-panel">
+        <div class="judgement-prompt">この質問は、ジモセンの先生が使う質問として？</div>
+        <div class="judgement-grid">
+          <button class="judge-btn good" data-judgement="適切"><span class="judge-symbol">◎</span><span>適切</span></button>
+          <button class="judge-btn bad" data-judgement="不適切"><span class="judge-symbol">×</span><span>不適切</span></button>
+          <button class="judge-btn revise" data-judgement="修正"><span class="judge-symbol">△</span><span>修正したい</span></button>
+          <button class="judge-btn hold" data-judgement="保留"><span class="judge-symbol">↷</span><span>あとで判断</span></button>
+        </div>
+        <div class="quick-note">タップすると自動で次の質問に進みます。理由や修正案は後から追記できます。</div>
+      </section>
+
+      <section id="completePanel" class="complete-panel hidden">
+        <div class="complete-icon">✓</div>
+        <h2>この条件の質問はすべて評価しました</h2>
+        <p>別の教科・難易度に切り替えるか、評価履歴を確認してください。</p>
+        <button id="showHistoryFromComplete" class="primary-button">評価履歴を見る</button>
+      </section>
+
+      <div class="under-actions">
+        <button id="undoButton" class="secondary-button" disabled>↶ 直前の判定を取り消す</button>
+        <button id="randomButton" class="secondary-button">⇄ 未評価をシャッフル</button>
+      </div>
+    </section>
+
+    <section id="historyView" class="view">
+      <div class="page-heading"><p class="eyebrow">YOUR REVIEW DATA</p><h1>評価履歴</h1><p class="subcopy">判定理由や修正案を追加すると、質問生成の改善に役立ちます。</p></div>
+      <div class="history-tools">
+        <select id="historyFilter"><option value="all">すべての判定</option><option value="適切">適切</option><option value="不適切">不適切</option><option value="修正">修正したい</option><option value="保留">保留</option></select>
+        <input id="historySearch" type="search" placeholder="質問・教科を検索">
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <div id="emptyHistory" class="empty-state hidden"><strong>まだ評価履歴がありません</strong><span>質問を評価すると、ここに記録されます。</span></div>
+    </section>
+
+    <section id="dataView" class="view">
+      <div class="page-heading"><p class="eyebrow">CALIBRATION DATA</p><h1>評価データ</h1><p class="subcopy">あなたの判断を、ジモセン独自の質問生成基準に反映するためのデータです。</p></div>
+      <div class="data-summary" id="dataSummary"></div>
+      <div class="data-card">
+        <h3>データを書き出す</h3>
+        <p>評価と質問原文をJSONまたはCSVで保存できます。別の端末に移す場合や、評価データを分析するときに使います。</p>
+        <div class="data-buttons"><button id="exportJson" class="primary-button">JSONを書き出す</button><button id="exportCsv" class="secondary-button">CSVを書き出す</button></div>
+      </div>
+      <div class="data-card">
+        <h3>バックアップを読み込む</h3>
+        <p>以前に書き出したJSONを読み込んで、評価を復元・統合できます。</p>
+        <label class="file-button">JSONを選択<input id="importFile" type="file" accept="application/json,.json"></label>
+      </div>
+      <div class="data-card warning-card">
+        <h3>データの保存について</h3>
+        <p>この試作版は評価データを利用中のブラウザ内に保存します。別の端末とは自動同期されません。ブラウザのデータ削除や端末変更の前に、JSONを書き出してください。</p>
+        <p class="small-note">この評価が自動的にAIモデルを再学習させるわけではありません。評価データを分析し、質問生成ルール・参考事例・評価テストに反映して精度を上げる設計です。</p>
+      </div>
+    </section>
+
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-button active" data-view="reviewView"><span>◎</span><small>評価する</small></button>
+      <button class="nav-button" data-view="historyView"><span>▤</span><small>評価履歴</small></button>
+      <button class="nav-button" data-view="dataView"><span>⇩</span><small>データ</small></button>
+    </nav>
+  </main>
+
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-heading"><h2 id="modalTitle">評価の詳細</h2><button id="closeModal" class="icon-button" aria-label="閉じる">×</button></div>
+      <div id="modalQuestion" class="modal-question"></div>
+      <label for="reasonSelect">判定理由</label>
+      <select id="reasonSelect">
+        <option value="">選択しない</option>
+        <option>生徒の思考を引き出す</option><option>自分で確かめる機会がある</option><option>別の問題に応用できる</option><option>理解度に合っている</option><option>目的が明確</option><option>問いが自然で分かりやすい</option>
+        <option>質問が抽象的・曖昧</option><option>難しすぎる</option><option>簡単すぎる</option><option>答えを誘導しすぎる</option><option>単なる言い換え・手順確認</option><option>問題の学習目標とずれている</option><option>生徒の考える余地が少ない</option><option>その他</option>
+      </select>
+      <label for="reasonNote">補足メモ（任意）</label>
+      <textarea id="reasonNote" rows="3" placeholder="なぜそう判断したか、気づいたことなど"></textarea>
+      <label for="revisedQuestion">修正後の質問（任意）</label>
+      <textarea id="revisedQuestion" rows="3" placeholder="自分ならこう聞く、という質問文"></textarea>
+      <div class="modal-actions"><button id="deleteReview" class="danger-text-button">この判定を削除</button><button id="saveDetails" class="primary-button">保存する</button></div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-sheet help-sheet">
+      <div class="modal-handle"></div><div class="modal-heading"><h2 id="helpTitle">このツールの使い方</h2><button class="icon-button close-help" aria-label="閉じる">×</button></div>
+      <div class="help-copy">
+        <p><b>◎ 適切</b>：ジモセンの先生に使ってほしい質問。</p>
+        <p><b>× 不適切</b>：そのままでは使ってほしくない質問。</p>
+        <p><b>△ 修正したい</b>：方向性はよいが、言葉や難易度を変えたい質問。</p>
+        <p><b>↷ あとで判断</b>：現時点では判断しにくい質問。</p>
+        <p>判定は1タップで保存され、次の質問に進みます。履歴画面から理由・修正案を追記できます。</p>
+        <p>評価の目的は、あなたの教育観を質問生成の基準として明文化することです。正解・不正解の数だけでなく、理由と修正例が重要です。</p>
+      </div>
+      <button class="primary-button close-help full-width">確認しました</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
