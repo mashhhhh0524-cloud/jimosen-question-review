@@ -9,6 +9,16 @@
 - No server runtime, database, authentication, AI provider, or cross-device synchronization is configured.
 - Keep the existing PWA and its local data format working during migration.
 
+## Selected AI provider: Google Gemini API
+
+- Provider: Google Gemini API via Google AI Studio API key.
+- JavaScript SDK: `@google/genai`.
+- Server environment variable: `GEMINI_API_KEY`.
+- Model ID must be configurable via `GEMINI_MODEL`; choose a current Flash-class model after checking model availability and pricing at implementation time.
+- Keep all Gemini calls server-side. Never put the key in browser code, public environment variables, Git history, or client responses.
+- Use schema-constrained JSON output (or validate the returned JSON server-side) for candidate records.
+- Check current rate limits, pricing, and data-use terms before enabling production usage.
+
 ## Product principles
 
 1. Generate candidate questions; never publish them directly into the approved question bank.
@@ -31,7 +41,7 @@
 - Output: structured candidate records with question, rationale, target thinking, expected evidence of understanding, and metadata.
 - Validate input and output; handle rate limits and provider errors.
 - Generated candidates remain pending until human review.
-- Provider credentials are supplied only through Vercel Environment Variables.
+- Read `GEMINI_API_KEY` and optional `GEMINI_MODEL` only in the server runtime.
 
 ### Phase 2 — Review and approval
 - Add a candidate inbox with approve / edit / reject actions.
@@ -53,7 +63,7 @@
 ## First implementation acceptance criteria
 
 - Existing review, history, undo, filters, import, export, and offline PWA behavior remain intact.
-- AI keys are server-only.
+- Gemini API key is server-only.
 - Invalid generation requests are rejected with actionable messages.
 - Generated items are visibly marked as AI candidates and cannot enter the approved bank without approval.
 - No student personal data is required.
@@ -61,6 +71,7 @@
 
 ## Configuration required before live AI generation
 
-- AI provider choice and API key (stored in Vercel Environment Variables).
-- Model name and spending/rate limits.
+- Google AI Studio Gemini API key, stored in Vercel Environment Variables as `GEMINI_API_KEY`.
+- A valid model ID stored as `GEMINI_MODEL` (or a documented safe default).
+- Usage limits and billing/usage monitoring appropriate to the selected Gemini tier.
 - For cloud persistence: Supabase project URL and anon key, plus server-side service role key only if a trusted server function requires it. Never expose the service role key to the browser.
