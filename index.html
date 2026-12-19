@@ -16,6 +16,7 @@
     <div class="brand-mark">J</div>
     <div class="brand-copy"><strong>JIMOSEN</strong><span>QUESTION REVIEW LAB</span></div>
     <div class="top-actions">
+      <button id="syncChip" class="sync-chip hidden" data-tone="local" aria-label="同期状態">☁</button>
       <button id="exportTop" class="icon-button" aria-label="評価データを書き出す" title="書き出し">⇩</button>
       <button id="helpTop" class="icon-button" aria-label="使い方">?</button>
     </div>
@@ -98,6 +99,24 @@
       </div>
     </section>
 
+    <section id="aiView" class="view">
+<div class="page-heading"><p class="eyebrow">GEMINI QUESTION STUDIO</p><h1>AIで質問案をつくる</h1><p class="subcopy">学習内容と理解状況を指定して質問案を生成します。承認前の候補は正式な質問バンクに入りません。</p></div>
+<form id="aiGenerateForm" class="data-card ai-form">
+<label for="aiSubject">教科</label><select id="aiSubject"><option>数学</option><option>英語</option><option>国語</option><option>理科</option><option>社会</option></select>
+<label for="aiGrade">学年</label><select id="aiGrade"><option>小学生</option><option selected>中学生</option><option>高校生</option></select>
+<label for="aiTopic">単元・テーマ</label><input id="aiTopic" maxlength="100" required placeholder="例：一次方程式">
+<label for="aiDifficulty">難易度</label><select id="aiDifficulty"><option>基礎</option><option selected>標準</option><option>発展</option></select>
+<label for="aiUnderstanding">生徒の理解状況</label><select id="aiUnderstanding"><option>基礎が不安</option><option selected>手順はできるが理由が曖昧</option><option>自力で説明できる</option><option>まだ分からない・初回診断</option></select>
+<label for="aiObjective">質問の目的</label><select id="aiObjective"><option>考え方・理由を説明させる</option><option>自分で答えを確かめさせる</option><option>別の問題への応用を促す</option><option>つまずきの原因を見つける</option><option>興味・疑問を引き出す</option></select>
+<label for="aiContext">問題文・補足（任意／個人情報は入力しない）</label><textarea id="aiContext" rows="3" maxlength="1200" placeholder="問題文や匿名化した学習状況"></textarea>
+<label for="aiCount">生成数</label><select id="aiCount"><option>1</option><option selected>3</option><option>5</option></select>
+<button id="aiGenerateButton" class="primary-button full-width" type="submit">Geminiで質問案を生成</button>
+<p class="small-note">入力内容は質問生成のためGemini APIに送信されます。氏名・学校名・連絡先などは入力しないでください。</p>
+</form>
+<div id="aiStatus" class="ai-status" role="status"></div>
+<div class="page-heading ai-results-heading"><h2>生成された質問案</h2><p class="subcopy">質問文を編集してから承認できます。</p></div>
+<div id="aiCandidates" class="ai-candidates"><div class="empty-state"><strong>まだ質問案はありません</strong><span>条件を指定して生成してください。</span></div></div>
+</section>
     <section id="historyView" class="view">
       <div class="page-heading"><p class="eyebrow">YOUR REVIEW DATA</p><h1>評価履歴</h1><p class="subcopy">判定理由や修正案を追加すると、質問生成の改善に役立ちます。</p></div>
       <div class="history-tools">
@@ -111,6 +130,29 @@
     <section id="dataView" class="view">
       <div class="page-heading"><p class="eyebrow">CALIBRATION DATA</p><h1>評価データ</h1><p class="subcopy">あなたの判断を、ジモセン独自の質問生成基準に反映するためのデータです。</p></div>
       <div class="data-summary" id="dataSummary"></div>
+      <div class="data-card cloud-card" id="cloudCard">
+        <h3>クラウド同期</h3>
+        <p id="cloudStatusText">確認しています…</p>
+        <div id="cloudUnconfigured" class="hidden"></div>
+        <div id="cloudSignedOut" class="hidden cloud-form">
+          <label for="cloudEmail">メールアドレス</label>
+          <input id="cloudEmail" type="email" autocomplete="email" inputmode="email" placeholder="登録済みのメールアドレス">
+          <button id="cloudSendCode" class="primary-button">ログインコードを送る</button>
+          <div id="cloudCodeStep" class="hidden cloud-form">
+            <label for="cloudCode">メールに届いたコード</label>
+            <input id="cloudCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6桁の数字">
+            <button id="cloudVerify" class="primary-button">ログイン</button>
+          </div>
+        </div>
+        <div id="cloudSignedIn" class="hidden">
+          <p class="cloud-user">ログイン中：<b id="cloudUserEmail"></b></p>
+          <div class="data-buttons">
+            <button id="cloudLinkButton" class="primary-button hidden">この端末の評価をクラウドへ移行</button>
+            <button id="cloudSyncButton" class="secondary-button hidden">今すぐ同期</button>
+            <button id="cloudSignOut" class="secondary-button">ログアウト</button>
+          </div>
+        </div>
+      </div>
       <div class="data-card">
         <h3>データを書き出す</h3>
         <p>評価と質問原文をJSONまたはCSVで保存できます。別の端末に移す場合や、評価データを分析するときに使います。</p>
@@ -118,18 +160,19 @@
       </div>
       <div class="data-card">
         <h3>バックアップを読み込む</h3>
-        <p>以前に書き出したJSONを読み込んで、評価を復元・統合できます。</p>
+        <p>以前に書き出したJSONを読み込んで、評価を復元・統合できます。読み込む前に件数と内容を確認でき、同じJSONを何度読み込んでも重複しません。</p>
         <label class="file-button">JSONを選択<input id="importFile" type="file" accept="application/json,.json"></label>
       </div>
       <div class="data-card warning-card">
         <h3>データの保存について</h3>
-        <p>この試作版は評価データを利用中のブラウザ内に保存します。別の端末とは自動同期されません。ブラウザのデータ削除や端末変更の前に、JSONを書き出してください。</p>
+        <p>評価はまずこの端末のブラウザ内に保存されます。ログインして連携すると、クラウドにも保存され、ほかの端末と同期されます。念のため、定期的にJSONも書き出してください。</p>
         <p class="small-note">この評価が自動的にAIモデルを再学習させるわけではありません。評価データを分析し、質問生成ルール・参考事例・評価テストに反映して精度を上げる設計です。</p>
       </div>
     </section>
 
     <nav class="bottom-nav" aria-label="メインメニュー">
       <button class="nav-button active" data-view="reviewView"><span>◎</span><small>評価する</small></button>
+      <button class="nav-button" data-view="aiView"><span>✦</span><small>AI生成</small></button>
       <button class="nav-button" data-view="historyView"><span>▤</span><small>評価履歴</small></button>
       <button class="nav-button" data-view="dataView"><span>⇩</span><small>データ</small></button>
     </nav>
@@ -171,8 +214,36 @@
     </div>
   </div>
 
+  <div id="mergeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-heading"><h2 id="mergeTitle">読み込み内容の確認</h2></div>
+      <p id="mergeDescription" class="modal-question"></p>
+      <div id="mergeCounts" class="merge-counts"></div>
+      <details id="mergeDetails" class="merge-details"><summary>対象の評価を見る</summary><ul id="mergeList"></ul></details>
+      <label id="mergeOverwriteRow" class="merge-check hidden"><input id="mergeOverwrite" type="checkbox"> <span id="mergeOverwriteText"></span></label>
+      <p id="mergeNothing" class="small-note hidden">追加・更新する評価はありません。</p>
+      <div class="modal-actions"><button id="mergeCancel" class="secondary-button">中止</button><button id="mergeConfirm" class="primary-button">読み込む</button></div>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-heading"><h2 id="resultTitle">結果</h2></div>
+      <p id="resultText" class="modal-question result-text"></p>
+      <button id="resultClose" class="primary-button full-width">閉じる</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status"></div>
   <script src="questions.js"></script>
+  <script src="ai-generator.js"></script>
+  <script src="review-merge.js"></script>
   <script src="app.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="cloud-sync.js"></script>
 </body>
 </html>
