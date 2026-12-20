@@ -9,7 +9,7 @@
 ## 仕組み
 | ファイル | 役割 |
 |---|---|
-| `supabase/migrations/001_cloud_reviews.sql` | テーブル・RLS・`sync_reviews` 関数 |
+| `supabase/migrations/20261219000000_cloud_reviews.sql` | テーブル・RLS・`sync_reviews` 関数 |
 | `api/config.js` | Vercel環境変数からSupabase URLと公開可能キーを返す（secretキーが設定されていたら返さない） |
 | `review-merge.js` | 評価の比較（新規／同一／どちらが新しいか）。JSON読み込みとクラウド照合で共通 |
 | `cloud-sync.js` | ログイン、未送信キュー、再送、クラウドからの取得 |
@@ -23,7 +23,7 @@
 
 ## Supabase で行う設定（初回のみ）
 1. プロジェクトを作成（リージョンは Northeast Asia (Tokyo) 推奨）。
-2. SQL Editor で `supabase/migrations/001_cloud_reviews.sql` を実行（再実行しても安全）。
+2. SQL Editor で `supabase/migrations/20261219000000_cloud_reviews.sql` を実行（再実行しても安全）。
 3. Authentication → Sign In / Providers
    - Email を有効にする。
    - 「Allow new users to sign up」をオフ（アプリからはアカウントを作らない）。
